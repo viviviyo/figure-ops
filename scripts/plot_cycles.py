@@ -74,8 +74,9 @@ def run(csv_path: str, config_path: str, out_dir: str) -> int:
     if not isinstance(cfg, dict):
         cfg = {}
     header, rows = common.read_csv_rows(csv_path)
+    case = common.load_case_near(config_path)
     if not header:
-        return common.fail(out_dir, cfg, "电池测试记录读不出表头")
+        return common.fail(out_dir, case, "电池测试记录读不出表头")
 
     cycle_col = common.pick_column(header, ["cycle", "cycle_number", "cycle_no", "循环", "循环号", "循环序号"],
                                    ["cycle", "循环"])
@@ -87,9 +88,9 @@ def run(csv_path: str, config_path: str, out_dir: str) -> int:
     qcharge_col = common.pick_column(header, ["charge_capacity", "q_charge", "充电容量"], ["charge_capacity", "充电容量"])
     qdis_col = common.pick_column(header, ["discharge_capacity", "q_discharge", "放电容量"], ["discharge_capacity", "放电容量"])
     if not cycle_col:
-        return common.fail(out_dir, cfg, f"找不到循环号列。现有列：{header}")
+        return common.fail(out_dir, case, f"找不到循环号列。现有列：{header}")
     if not (cap_col or (qcharge_col and qdis_col)):
-        return common.fail(out_dir, cfg, f"找不到容量列。现有列：{header}")
+        return common.fail(out_dir, case, f"找不到容量列。现有列：{header}")
 
     idx_cycle = header.index(cycle_col)
     idx_step = header.index(step_col) if step_col else None
@@ -128,7 +129,7 @@ def run(csv_path: str, config_path: str, out_dir: str) -> int:
         cycles.setdefault(cycle, {}).setdefault(step, []).append((cap, volt if volt is not None else np.nan))
 
     if not cycles:
-        return common.fail(out_dir, cfg, "没有识别出任何充放电循环（检查工步/容量列或列名映射）")
+        return common.fail(out_dir, case, "没有识别出任何充放电循环（检查工步/容量列或列名映射）")
 
     def _to_specific(value: float) -> float:
         if already_specific:
@@ -248,7 +249,7 @@ def run(csv_path: str, config_path: str, out_dir: str) -> int:
     }
     with open(svg_path, "r", encoding="utf-8", errors="ignore") as fh:
         text_ok = "<text" in fh.read()
-    common.write_result(out_dir, cfg, "ok" if text_ok else "partial", ["figure.svg"],
+    common.write_result(out_dir, case, "ok" if text_ok else "partial", ["figure.svg"],
                         uncertainty=[] if text_ok else ["SVG 文字未保留为 <text>"],
                         extra=summary)
     common.mirror_outputs(out_dir)

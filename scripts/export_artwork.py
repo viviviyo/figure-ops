@@ -391,6 +391,7 @@ def run(config_path: str, figure_script: str, out_dir: str) -> int:
     cfg = common.read_json(config_path)
     if not isinstance(cfg, dict):
         cfg = {}
+    case = common.load_case_near(config_path)
     os.makedirs(out_dir, exist_ok=True)
 
     fmt = _target_format(cfg)
@@ -431,7 +432,7 @@ def run(config_path: str, figure_script: str, out_dir: str) -> int:
             raise RuntimeError(f"不支持的目标格式：{fmt}")
         plt.close(fig)
     except Exception as exc:  # noqa: BLE001
-        common.write_result(out_dir, {}, "failed", [], uncertainty=[f"导出失败：{exc}", traceback.format_exc(limit=3)])
+        common.write_result(out_dir, case, "failed", [], uncertainty=[f"导出失败：{exc}", traceback.format_exc(limit=3)])
         print(f"[export_artwork] failed: {exc}", flush=True)
         return 1
     finally:
@@ -538,7 +539,7 @@ def run(config_path: str, figure_script: str, out_dir: str) -> int:
         json.dump(preflight, fh, ensure_ascii=False, indent=2)
 
     outputs = [file_name, "preflight.json"]
-    common.write_result(out_dir, {}, "ok" if all_pass else "partial", outputs,
+    common.write_result(out_dir, case, "ok" if all_pass else "partial", outputs,
                         uncertainty=[] if all_pass else ["预检有未通过项：" + ", ".join(c["id"] for c in checks if not c["pass"])])
     common.mirror_outputs(out_dir)
     print(f"[export_artwork] {file_name} all_pass={all_pass}", flush=True)

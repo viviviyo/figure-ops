@@ -111,6 +111,27 @@ def load_case(input_root: str) -> dict:
     return {}
 
 
+def load_case_near(path: str) -> dict:
+    """从任务配置/输入旁边往上找 case.json，保证 result.json 拿到 case_id 与 output_contract。"""
+    if path and os.path.basename(path) in ("case.json", "input.json"):
+        try:
+            data = read_json(path)
+            if isinstance(data, dict):
+                return data
+        except ValueError:
+            pass
+    base = os.path.abspath(path if os.path.isdir(path) else os.path.dirname(path))
+    for _ in range(3):
+        case = load_case(base)
+        if case:
+            return case
+        parent = os.path.dirname(base)
+        if parent == base:
+            break
+        base = parent
+    return load_case(find_input_root())
+
+
 def read_text(path: str) -> str:
     for enc in ("utf-8-sig", "utf-8", "gb18030"):
         try:

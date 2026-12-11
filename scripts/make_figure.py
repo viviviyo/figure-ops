@@ -120,12 +120,13 @@ def run(input_dir: str, out_dir: str) -> int:
         os.path.join(input_dir, n) for n in os.listdir(input_dir)
         if n.lower().endswith((".tif", ".tiff"))
     )
+    case = common.load_case_near(input_dir)
     samples_cfg = cfg.get("samples") or cfg.get("images")
     if not tiffs and isinstance(samples_cfg, list):
         tiffs = [os.path.join(input_dir, str(s.get("file", ""))) for s in samples_cfg if s.get("file")]
         tiffs = [p for p in tiffs if os.path.isfile(p)]
     if not tiffs:
-        return common.fail(out_dir, cfg, "输入目录里没有 TIFF 图像")
+        return common.fail(out_dir, case, "输入目录里没有 TIFF 图像")
 
     low_pct = float(cfg.get("display", {}).get("low", cfg.get("display_low", 0.5))) if isinstance(cfg.get("display"), dict) else float(cfg.get("display_low", 0.5))
     high_pct = float(cfg.get("display", {}).get("high", cfg.get("display_high", 99.5))) if isinstance(cfg.get("display"), dict) else float(cfg.get("display_high", 99.5))
@@ -152,7 +153,7 @@ def run(input_dir: str, out_dir: str) -> int:
     channel_cfg = cfg.get("channels") or []
     n_channels = min(len(s["pages"]) for s in samples)
     if n_channels <= 0:
-        return common.fail(out_dir, cfg, "TIFF 没有可读的图像页")
+        return common.fail(out_dir, case, "TIFF 没有可读的图像页")
     channels = []
     for i in range(n_channels):
         item = channel_cfg[i] if i < len(channel_cfg) else {}
@@ -263,7 +264,7 @@ def run(input_dir: str, out_dir: str) -> int:
 
     with open(os.path.join(out_dir, "figure_info.json"), "w", encoding="utf-8") as fh:
         json.dump(info, fh, ensure_ascii=False, indent=2)
-    common.write_result(out_dir, cfg, "ok", ["figure.svg", "figure.pdf", "figure.png", "figure_info.json"],
+    common.write_result(out_dir, case, "ok", ["figure.svg", "figure.pdf", "figure.png", "figure_info.json"],
                         extra={"samples": len(samples), "channels": [c["name"] for c in channels],
                                "shared_display_ranges": True})
     common.mirror_outputs(out_dir)

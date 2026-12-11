@@ -201,16 +201,17 @@ def run(image_path: str, meta_path: str, out_dir: str) -> int:
     meta = common.read_json(meta_path)
     if not isinstance(meta, dict):
         meta = {}
+    case = common.load_case_near(meta_path)
     try:
         with Image.open(image_path) as img:
             image = np.asarray(img.convert("RGB"))
     except Exception as exc:  # noqa: BLE001
-        return common.fail(out_dir, meta, f"读不了图片：{exc}")
+        return common.fail(out_dir, case, f"读不了图片：{exc}")
 
     gray = image.mean(axis=2)
     box = _parse_box(meta, gray.shape) or _detect_frame(gray)
     if not box:
-        return common.fail(out_dir, meta, "找不到坐标框，也没有在 meta.json 中给出像素坐标框")
+        return common.fail(out_dir, case, "找不到坐标框，也没有在 meta.json 中给出像素坐标框")
 
     xm = _axis_meta(meta, "x")
     ym = _axis_meta(meta, "y")
@@ -222,7 +223,7 @@ def run(image_path: str, meta_path: str, out_dir: str) -> int:
     series = _extract(image, box, entries, xinfo, yinfo)
 
     if not series:
-        return common.fail(out_dir, meta, "没有从图中提取到任何系列（颜色阈值或坐标框可能不对）")
+        return common.fail(out_dir, case, "没有从图中提取到任何系列（颜色阈值或坐标框可能不对）")
 
     csv_path = os.path.join(out_dir, "data.csv")
     with open(csv_path, "w", newline="", encoding="utf-8") as fh:
@@ -258,7 +259,7 @@ def run(image_path: str, meta_path: str, out_dir: str) -> int:
     with open(svg_path, "r", encoding="utf-8", errors="ignore") as fh:
         svg_text = fh.read()
     text_ok = "<text" in svg_text
-    common.write_result(out_dir, meta, "ok" if text_ok else "partial",
+    common.write_result(out_dir, case, "ok" if text_ok else "partial",
                         ["data.csv", "figure.svg"],
                         uncertainty=[] if text_ok else ["SVG 文字未保留为 <text>，可编辑性受限"],
                         extra={"series_count": len(series),

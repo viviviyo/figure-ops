@@ -224,8 +224,9 @@ def run(package_dir: str, out_dir: str) -> int:
     package_dir, out_dir = os.path.abspath(package_dir), os.path.abspath(out_dir)
     os.makedirs(out_dir, exist_ok=True)
     svg_src = os.path.join(package_dir, "figure.svg")
+    case = common.load_case_near(package_dir)
     if not os.path.isfile(svg_src):
-        return common.fail(out_dir, {}, "输入包里没有 figure.svg")
+        return common.fail(out_dir, case, "输入包里没有 figure.svg")
     data = {}
     for name in ("data.json", "case.json"):
         path = os.path.join(package_dir, name)
@@ -285,7 +286,7 @@ def run(package_dir: str, out_dir: str) -> int:
     with open(os.path.join(out_dir, "issues.json"), "w", encoding="utf-8") as fh:
         json.dump(issues, fh, ensure_ascii=False, indent=2)
     status = "ok" if png_ok and not any(i["status"] == "unresolved" for i in issues) else "partial"
-    common.write_result(out_dir, data, status, ["figure.svg", "figure.png", "issues.json"],
+    common.write_result(out_dir, case, status, ["figure.svg", "figure.png", "issues.json"],
                         uncertainty=[i["evidence"] for i in issues if i["status"] == "unresolved"],
                         change_log=log_lines,
                         extra={"issues_total": len(issues),

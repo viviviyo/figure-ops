@@ -40,6 +40,9 @@ def test_export():
     line_width = next(c for c in pre["checks"] if c["id"] == "line_width")
     check(line_width["measured"] is not None and "PIL" in line_width["method"],
           "S06 line_width 来自 TIFF 像素实测")
+    with open(os.path.join(OUT, "export", "result.json"), encoding="utf-8") as fh:
+        result = json.load(fh)
+    check(result.get("case_id") == "S06-demo", "S06 result.json 继承 case_id")
 
 
 def test_digitize():

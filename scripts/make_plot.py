@@ -65,9 +65,10 @@ def run(raw_path: str, design_path: str, out_dir: str) -> int:
     design = common.read_json(design_path)
     if not isinstance(design, dict):
         design = {}
+    case = common.load_case_near(design_path)
     header, rows = common.read_csv_rows(raw_path)
     if not header:
-        return common.fail(out_dir, design, "raw.csv 读不出表头")
+        return common.fail(out_dir, case, "raw.csv 读不出表头")
 
     group_col = common.pick_column(header, ["group", "condition", "treatment", "组别", "分组", "处理"],
                                    ["group", "condition", "treatment", "组"])
@@ -99,7 +100,7 @@ def run(raw_path: str, design_path: str, out_dir: str) -> int:
                 value_col = candidate
                 break
     if not (group_col and subject_col and value_col):
-        return common.fail(out_dir, design, f"缺关键列：group={group_col}, subject={subject_col}, value={value_col}")
+        return common.fail(out_dir, case, f"缺关键列：group={group_col}, subject={subject_col}, value={value_col}")
 
     idx_g = header.index(group_col)
     idx_s = header.index(subject_col)
@@ -131,7 +132,7 @@ def run(raw_path: str, design_path: str, out_dir: str) -> int:
             continue
         data.setdefault(group, {}).setdefault(subject, []).append(value)
     if not data:
-        return common.fail(out_dir, design, "没有可用数值行")
+        return common.fail(out_dir, case, "没有可用数值行")
 
     groups = group_order or list(data.keys())
     groups = [g for g in groups if g in data] or list(data.keys())
@@ -147,7 +148,7 @@ def run(raw_path: str, design_path: str, out_dir: str) -> int:
         for group in groups:
             data[group] = {s: v for s, v in data[group].items() if s in common_subjects}
         if not common_subjects:
-            return common.fail(out_dir, design, "配对设计下没有跨组齐全的个体")
+            return common.fail(out_dir, case, "配对设计下没有跨组齐全的个体")
 
     stats = []
     for group in groups:
@@ -198,7 +199,7 @@ def run(raw_path: str, design_path: str, out_dir: str) -> int:
                       "subject_means": subject_means, "subjects": sorted(subjects)})
 
     if not stats:
-        return common.fail(out_dir, design, "没有可统计的组")
+        return common.fail(out_dir, case, "没有可统计的组")
 
     fig, ax = plt.subplots(figsize=(max(3.2, 1.1 * len(stats) + 1.6), 3.6))
     palette = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3", "#937860"]
@@ -239,7 +240,7 @@ def run(raw_path: str, design_path: str, out_dir: str) -> int:
     with open(os.path.join(out_dir, "caption.txt"), "w", encoding="utf-8") as fh:
         fh.write(caption + "\n")
 
-    common.write_result(out_dir, design, "ok", ["figure.svg", "figure.png", "caption.txt"],
+    common.write_result(out_dir, case, "ok", ["figure.svg", "figure.png", "caption.txt"],
                         uncertainty=[f"配对剔除个体：{', '.join(sorted(set(excluded_pairs)))}"] if excluded_pairs else [],
                         extra={"statistics": [{k: v for k, v in s.items() if k != "subject_means"} for s in stats],
                                "error_type": err_type, "paired": paired, "scale": scale_label})
