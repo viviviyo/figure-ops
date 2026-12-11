@@ -1,0 +1,17 @@
+{
+  "image": "labels.png",
+  "labels": [
+    {
+      "old": "Apoptosis",
+      "new": "细胞凋亡\nApoptosis",
+      "bbox": [
+        25,
+        45,
+        190,
+        50
+      ],
+      "language": "bilingual",
+      "font_size": 16
+    }
+  ]
+}

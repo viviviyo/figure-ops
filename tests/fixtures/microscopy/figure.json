@@ -1,0 +1,24 @@
+{
+  "samples": [
+    {
+      "name": "Control",
+      "file": "sample1.tif"
+    },
+    {
+      "name": "Treatment",
+      "file": "sample2.tif"
+    }
+  ],
+  "channels": [
+    {
+      "name": "DAPI",
+      "color": "blue"
+    },
+    {
+      "name": "GFP",
+      "color": "green"
+    }
+  ],
+  "scale_bar_um": 5,
+  "merge_mode": "max"
+}

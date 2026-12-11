@@ -1,0 +1,14 @@
+{
+  "sample_id": "xrd-demo",
+  "samples": [
+    {
+      "name": "Sample A",
+      "color": "#ff0000",
+      "peaks": [
+        {"pos": 35.2, "card": "PDF#01-012-3456"},
+        {"pos": 52.4, "card": "PDF#01-012-3456"}
+      ]
+    }
+  ],
+  "x_axis": {"label": "2θ (degree)", "min": 10, "max": 70}
+}

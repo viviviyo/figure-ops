@@ -1,0 +1,10 @@
+{
+  "active_mass": {"value": 2.0, "unit": "mg"},
+  "capacity_unit": "mAh",
+  "target_cycles": 5,
+  "retention_baseline": 1,
+  "capacity_type": "discharge",
+  "efficiency_definition": "discharge/charge",
+  "aggregation": "max",
+  "figure_width": 7.2
+}

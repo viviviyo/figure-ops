@@ -1,0 +1,1 @@
+{"pixel_size_x": 0.1, "pixel_size_y": 0.1, "unit": "µm", "channels": [{"name": "DAPI", "color": "blue"}, {"name": "GFP", "color": "green"}]}

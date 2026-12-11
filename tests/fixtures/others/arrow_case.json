@@ -1,0 +1,43 @@
+{
+  "nodes": [
+    {
+      "id": "A",
+      "label": "Input"
+    },
+    {
+      "id": "B",
+      "label": "Process"
+    },
+    {
+      "id": "C",
+      "label": "Validate"
+    },
+    {
+      "id": "D",
+      "label": "Output"
+    }
+  ],
+  "edges": [
+    {
+      "from": "A",
+      "to": "B",
+      "label": "feeds"
+    },
+    {
+      "from": "B",
+      "to": "C",
+      "label": "then"
+    },
+    {
+      "from": "C",
+      "to": "D",
+      "label": "passes"
+    },
+    {
+      "from": "A",
+      "to": "C",
+      "label": "check"
+    }
+  ],
+  "layout": "horizontal"
+}

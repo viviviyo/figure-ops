@@ -1,0 +1,10 @@
+{
+  "group_column": "group",
+  "subject_column": "subject",
+  "replicate_column": "replicate",
+  "value_column": "value",
+  "paired": true,
+  "error_type": "sem",
+  "scale": "linear",
+  "y_label": "Fluorescence (a.u.)"
+}

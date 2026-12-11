@@ -1,0 +1,26 @@
+{
+  "x": {
+    "label": "Time (s)",
+    "min": 0,
+    "max": 10,
+    "scale": "linear"
+  },
+  "y": {
+    "label": "Signal (a.u.)",
+    "min": 0,
+    "max": 10,
+    "scale": "linear"
+  },
+  "series": [
+    {
+      "name": "A",
+      "color": "#d62728",
+      "type": "line"
+    },
+    {
+      "name": "B",
+      "color": "#1f77b4",
+      "type": "line"
+    }
+  ]
+}

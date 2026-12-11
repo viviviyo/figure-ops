@@ -1,0 +1,13 @@
+{
+  "figures": [
+    "series1.svg",
+    "series2.svg"
+  ],
+  "palette": [
+    "#4C72B0",
+    "#DD8452",
+    "#55A868"
+  ],
+  "font_family": "DejaVu Sans",
+  "line_width": 1.2
+}
